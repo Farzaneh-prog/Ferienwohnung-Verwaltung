@@ -55,7 +55,21 @@ def run_post_clean(now: datetime.datetime = None, dry_run: bool = False, log=pri
                     continue
             outcome = _handle(property_key, d, roster, dry_run, log)
             results.append((property_key, d, outcome))
-            if outcome != "dry_run" and outcome != "retry":
+            if outcome == "not_found" and not dry_run:
+                # The booking's row is not in the guest list (yet) — typically an import that
+                # came a few days late (found 2026-11-05: Eisenach rows imported on Wed 4.11. had
+                # been written off on Mon 2.11. and stayed empty). Don't mark it done: try again
+                # next run while the look-back window lasts; tell the owner once.
+                with cc.STATE_LOCK:
+                    state = cc._load_state()
+                    row_state = cc._row_state(state, key)
+                    first_time = not row_state.get("post_clean_notfound_alerted")
+                    row_state["post_clean_notfound_alerted"] = True
+                    cc._save_state(state)
+                if first_time:
+                    notify_owner(f"⚠️ {cc._label(property_key, d)}: Reinigung eingetragen, aber keine passende Zeile in der "
+                                 f"GästeListe (Import fehlt?). Ich versuche es beim nächsten Lauf wieder.", log=log)
+            elif outcome != "dry_run" and outcome != "retry":
                 with cc.STATE_LOCK:
                     state = cc._load_state()
                     cc._row_state(state, key)["excel_filled"] = True

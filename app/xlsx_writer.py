@@ -321,11 +321,13 @@ def append_reservation(ws, header_map, entry, log=print):
             set_field("paid", guest_paid)
 
     # AF (Endreinigung — cleaning fee charged to the GUEST, distinct from P
-    # /Putzarbeit paid TO the cleaner) = IF(R='ja', P, P/1.07), always, for
+    # /Putzarbeit paid TO the cleaner) = ROUND(IF(R='ja', P, P/1.07), 2), always, for
     # every platform (confirmed by Farzaneh 2026-09-16 — same formula
     # applies whether P came from a fixed Booking.com rate or Airbnb's own
     # Reinigungsgebühr). Set unconditionally, referencing P{row} directly.
-    set_field("cleaning_fee_charged", f'=IF(R{row}="ja",P{row},P{row}/1.07)')
+    # Wrapped in ROUND(...,2) (2026-11-12): P/1.07 produced ~10 decimals, which is wrong
+    # for a money column that goes onto invoices.
+    set_field("cleaning_fee_charged", f'=ROUND(IF(R{row}="ja",P{row},P{row}/1.07),2)')
 
     # AA (Nettobetrag) = the platform fee: Booking.com detailed export's
     # pure "Commission amount", OR Airbnb's "Servicegebühr" (confirmed by

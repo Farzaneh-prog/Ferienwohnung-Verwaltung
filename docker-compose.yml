@@ -2,7 +2,7 @@ services:
   ferienwohnung:
     build: .
     container_name: ferienwohnung-automat
-    restart: unless-stopped
+    restart: always
     ports:
       - "8000:8000"
     volumes:

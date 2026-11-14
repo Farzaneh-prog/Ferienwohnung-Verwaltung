@@ -10,7 +10,7 @@ Rules (agreed with Farzaneh):
   too. Free text that is no single person never occurs; if it does, she gets
   an alert and fills the row by hand.
 - Fixed pay per cleaner/property from the roster (cleaner_roster.cleaning_pay);
-  Manuela is paid per hour: hours default to 3.5, U stays =T*12 — correct the
+  An hourly-paid cleaner (roster "hourly"): hours default to 3.5, U stays =T*12 — correct the
   hours by hand if they differ.
 - Only dates from POST_CLEAN_SINCE on ("from now on", default 2026-10-02) and
   only rows that still hold the untouched placeholders — anything edited by

@@ -9,9 +9,9 @@ eligibility, escalation chain, state) was unchanged by that switch, as
 planned.
 
 Algorithm per سند-معماری-سیستم-مهمانخانه.md, بخش ۴ ("الگوریتم نهایی"):
-- Priority chain: tier 1 (Jennifer/Mehrnaz, fair rotation) -> tier 2
-  (Manuela, Karlstraße + not Sunday) -> tier 3 (Tahmine, Sat/Sun) ->
-  tier 4 (Ramic, Sat/Sun). Each tier is skipped if nobody in it is
+- Priority chain: tier 1 (two main cleaners, fair rotation) -> tier 2
+  (Karlstraße + not Sunday) -> tier 3 (Sat/Sun) ->
+  tier 4 (Sat/Sun). Each tier is skipped if nobody in it is
   eligible for that property/weekday/contract-date/leave-week.
 - Timeline (days remaining until the Putzplan row's Abreise/checkout
   date, since that's what Putzplan is keyed on):
@@ -57,9 +57,9 @@ State lives in data/cleaner_coordination_state.json (gitignored):
       "confirmed_cleaner_id": None,
       "reminder_sent": False, "alerts_sent": [],
   }},
-  "level1_rotation": {"last_first": "jennifer"},
-  "leave_weeks": {"jennifer": [["2026-10-01", "2026-10-11"]]},   # HARD: unreachable, never asked
-  "soft_weeks": {"mehrnaz": [["2026-10-12", "2026-10-18"]]},      # SOFT: free week, asked last
+  "level1_rotation": {"last_first": "person_a"},
+  "leave_weeks": {"person_a": [["2026-10-01", "2026-10-11"]]},   # HARD: unreachable, never asked
+  "soft_weeks": {"person_b": [["2026-10-12", "2026-10-18"]]},      # SOFT: free week, asked last
 }
 """
 import datetime
@@ -169,7 +169,7 @@ def _busy_cleaners(date: datetime.date, exclude_property: str, roster: dict) -> 
 
 def eligible_chain(property_key: str, date: datetime.date, roster: dict, state: dict) -> list:
     """Ordered list of cleaner_ids: eligible tier-1 person(s) first (fair
-    rotation between Jennifer/Mehrnaz if both eligible), then tier 2, 3, 4
+    rotation between the two tier-1 cleaners if both eligible), then tier 2, 3, 4
     in order."""
     eligible = [(cid, c) for cid, c in roster.items() if _is_eligible(cid, c, property_key, date, state)]
     tier1 = sorted(cid for cid, c in eligible if c["tier"] == 1)

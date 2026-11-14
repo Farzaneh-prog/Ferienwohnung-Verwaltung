@@ -38,7 +38,7 @@ NOT implemented here (2026-09-22, needs its own data source first):
 Farzaneh described a staffing-gap escalation — if the next guest does
 NOT arrive the same day (column F = Nein) AND no regular cleaner is
 available that day, the room could be closed for one extra night and
-handed to Ramic (or someone else who can come in the evening) instead.
+handed to a weekend backup (or someone else who can come in the evening) instead.
 This depends on a cleaner-availability roster that doesn't exist yet
 anywhere in this app (column A / cleaner assignment is still fully
 manual, phase 5 in the architecture doc) — revisit once that roster is

@@ -39,7 +39,7 @@
         <div class="meta">{{ r.checkin }} → {{ r.checkout }} · کد: {{ r.confirmation_code }}
           {% if r.guest_name %}· <b>{{ r.guest_name }}</b>{% endif %}
           · <span style="color:#f4b400">ناقص:
-            {% if 'name' in r.missing %}اسم{% endif %}{% if 'name' in r.missing and 'adults' in r.missing %}، {% endif %}{% if 'adults' in r.missing %}تعداد بزرگسال{% endif %}</span></div>
+            {% if 'name' in r.missing %}اسم{% endif %}{% if 'name' in r.missing and 'adults' in r.missing %}، {% endif %}{% if 'adults' in r.missing %}تعداد بزرگسال{% endif %}{% if 'bank_fee' in r.missing %}{% if 'name' in r.missing or 'adults' in r.missing %}، {% endif %}هزینه‌ی بانک{% endif %}</span></div>
         <form method="post" action="{{ url_for('workflow.complete_submit', property_key=property_key, code=r.confirmation_code) }}">
           <div>
             <label>اسم مهمان</label>
@@ -60,6 +60,12 @@
               <input type="number" name="children" min="0" value="{{ r.children if r.children not in (none, '') else '' }}">
             </div>
           </div>
+          {% if 'bank_fee' in r.missing %}
+          <div>
+            <label>هزینه‌ی بانک — Payment Charge von Booking (€، مثلاً 1,73)</label>
+            <input type="text" inputmode="decimal" name="bank_fee" placeholder="مثلاً 1.73">
+          </div>
+          {% endif %}
           <button type="submit">ذخیره</button>
         </form>
       </div>

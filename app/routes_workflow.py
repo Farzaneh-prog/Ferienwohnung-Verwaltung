@@ -161,6 +161,12 @@ def complete_submit(property_key, code):
         updates["adults"] = int(adults)
     if children:
         updates["children"] = int(children)
+    bank_fee = request.form.get("bank_fee", "").strip().replace(",", ".")
+    if bank_fee:
+        try:
+            updates["platform_commission"] = round(float(bank_fee), 2)
+        except ValueError:
+            flash("هزینه‌ی بانک عدد معتبر نبود.")
     if updates:
         update_reservation_fields(property_key, code, updates)
         flash(f"رزرو {code} به‌روزرسانی شد.")

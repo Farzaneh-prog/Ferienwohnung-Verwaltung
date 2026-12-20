@@ -106,7 +106,7 @@ def find_incomplete_reservations(property_key: str) -> list:
     2026-10-08: "Raik Kasper" had a real name, adults empty, and the page said
     there was nothing to complete) — and the Putzplan / cleaner reminders need
     that headcount. Cancelled rows are skipped. Each returned dict gets a
-    "missing" list ("name", "adults") for the page."""
+    "missing" list ("name", "adults", "bank_fee") for the page."""
     from .import_parser import is_placeholder_name  # local import: avoids a cycle
 
     incomplete = []
@@ -118,6 +118,11 @@ def find_incomplete_reservations(property_key: str) -> list:
             missing.append("name")
         if r.get("adults") in (None, ""):
             missing.append("adults")
+        # Booking's payment charge (column AX) is only computable when BOTH exports of the
+        # booking are imported (simple "Kommission" minus detailed "Kommissionsbetrag");
+        # with just one of them it stays empty and has to be typed in (2026-12-20).
+        if str(r.get("platform") or "").strip().lower() == "booking" and r.get("platform_commission") in (None, ""):
+            missing.append("bank_fee")
         if missing:
             incomplete.append(dict(r, missing=missing))
     return incomplete

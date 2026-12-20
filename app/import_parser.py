@@ -267,6 +267,11 @@ def _read_text_rows(path):
         yield dict(zip(header, values))
 
 
+def _parse_count(value):
+    s = str(value or "").strip()
+    return int(s) if s.isdigit() else None
+
+
 def parse_airbnb_csv(path):
     """Handles both the 'past' export (with Ausgezahlt/payout columns) and
     the 'pending' export (upcoming bookings, no payout yet) — same core
@@ -294,7 +299,8 @@ def parse_airbnb_csv(path):
         if row.get("Typ", "").strip() != "Buchung":
             continue
         property_key = detect_property(row.get("Inserat", ""))
-        code = row.get("Bestätigungs-Code", "").strip()
+        # The export's column title changed (seen 2026-12-20): "Bestätigungs-Code" -> "Bestätigungscode"
+        code = (row.get("Bestätigungscode") or row.get("Bestätigungs-Code") or "").strip()
         if not property_key or not code:
             continue
         checkin = row.get("Startdatum", "").strip()
@@ -311,14 +317,19 @@ def parse_airbnb_csv(path):
         guest_paid_total = None
         if host_payout is not None and platform_fee_gross is not None:
             guest_paid_total = round(host_payout + platform_fee_gross, 2)
+        # The newer export also carries the headcount (Erwachsene / Kinder / Kleinkinder).
+        # children = everyone under 18 (Kinder + Kleinkinder), like Booking's "Children".
+        adults = _parse_count(row.get("Erwachsene"))
+        kids, infants = _parse_count(row.get("Kinder")), _parse_count(row.get("Kleinkinder"))
+        children = None if kids is None and infants is None else (kids or 0) + (infants or 0)
         reservations.append({
             "property": property_key,
             "platform": "Airbnb",
             "guest_name": guest_name,
             "checkin": checkin_iso,
             "checkout": checkout_iso,
-            "adults": None,
-            "children": None,
+            "adults": adults,
+            "children": children,
             "confirmation_code": code,
             "guest_paid_total": guest_paid_total,
             "host_payout": host_payout,
@@ -383,7 +394,7 @@ def detect_and_parse(path, filename):
     if lower.endswith(".csv"):
         with open(path, "rb") as f:
             first_line = _decode_bytes(f.readline())
-        if "Bestätigungs-Code" in first_line and "Typ" in first_line:
+        if ("Bestätigungs-Code" in first_line or "Bestätigungscode" in first_line) and "Typ" in first_line:
             res, can = parse_airbnb_csv(path)
             return res, can, "airbnb_csv"
         raise ValueError(f"Unrecognized .csv export format in {filename}")
